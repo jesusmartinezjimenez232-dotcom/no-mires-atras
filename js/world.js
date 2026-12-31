@@ -167,7 +167,11 @@ class Zone {
   }
 
   _buildDoors() {
-    for (const def of this.def.doors) { const d = new Door(this, def); this.doors.push(d); this.doorById[d.id] = d; }
+    for (const def of this.def.doors) {
+      const d = new Door(this, def); this.doors.push(d); this.doorById[d.id] = d;
+      // cada puerta es también un interactivo («[E] Abrir puerta»)
+      this.interactables.push({ kind: 'door', id: 'door_' + d.id, door: d, position: d.center, radius: 2.9, room: null });
+    }
   }
 
   _buildLights() {

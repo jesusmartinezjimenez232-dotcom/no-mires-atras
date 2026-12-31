@@ -24,8 +24,8 @@ export class Interactions {
       const dx = it.position.x - ex, dy = it.position.y - ey, dz = it.position.z - ez;
       const dist = Math.hypot(dx, dy, dz); if (dist > it.radius) continue;
       const dot = (dx * this._f.x + dy * this._f.y + dz * this._f.z) / (dist || 1); if (dot < 0.8) continue;
-      if (it.kind !== 'door' && !zone.losClear(ex, ez, it.position.x, it.position.z)) continue;
-      const score = dot - dist * 0.035 + (it.kind === 'door' ? 0.02 : 0);
+      if (!zone.losClear(ex, ez, it.position.x, it.position.z)) continue;
+      const score = dot - dist * 0.035;
       if (score > bestScore) { bestScore = score; best = it; }
     }
     this.current = best;

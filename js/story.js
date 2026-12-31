@@ -31,7 +31,7 @@ export class Story {
       else if (r < 0.45) { g.audio.play('slam3', { vol: 0.35, delay: 0.2 }); g.say('Tres golpes secos, en alguna pared. Cerca.', 3.5); }
       else if (r < 0.62) { g.audio.play('enemyStep', { vol: 0.5, delay: 0.1 }); g.audio.play('enemyStep', { vol: 0.4, delay: 0.7 }); g.say('Pasos detrás de ti. No son tuyos.', 3.5); }
       else if (r < 0.8) { zone.flickerAll(1.0); g.audio.play('flicker', { vol: 0.6 }); g.say('Las luces parpadean. Por un instante, todo pesa más.', 3.5); }
-      else if (r < 0.92) { const ds = zone.doors.filter((d) => !d.locked && Math.abs(d.angle) < 0.05); if (ds.length) { const d = ds[Math.floor(Math.random() * ds.length)]; d.close(); g.audio.play('doorClose', { vol: 0.5, delay: 0.1 }); g.say('Una puerta se cierra a lo lejos.', 3.5); } }
+      else if (r < 0.92) { const ds = zone.doors.filter((d) => !d.locked && Math.abs(d.angle) < 0.05); if (ds.length) { const d = ds[Math.floor(Math.random() * ds.length)]; d.close(); g.say('Una puerta se cierra a lo lejos.', 3.5); } }
       else { g.audio.play('thud', { vol: 0.5, delay: 0.3 }); g.say('Algo pesado cae en el piso de arriba. O de abajo.', 3.5); }
     }
   }
@@ -102,7 +102,8 @@ export class Story {
       if (!g.flag('z3_power') && !g.flag('z3_boxhint') && c.cx >= 11 && c.cx <= 13 && c.cz >= 4 && c.cz <= 6) { g.setFlag('z3_boxhint', true); g.say('La caja de fusibles tiene tres huecos vacíos. Te faltan fusibles.', 4.5); }
       if (this.chase && c.cx >= 12 && c.cz >= 8) { this.chase = null; g.enemy.vanish(); }
     };
-    if (powered && !g.flag('z3_chase_done')) this.after(2.4, () => this.startZ3Chase(opts.retry ? 8 : 2));
+    // Si la corriente ya está restaurada y la persecución quedó a medias, se retoma desde el principio del pasillo
+    if (powered && !g.flag('z3_chase_done')) this.after(2.6, () => this.startZ3Chase(2));
   }
 
   startZ3Chase(fromCx = 2) {
@@ -128,8 +129,11 @@ export class Story {
   _z3Power() {
     const g = this.game, zone = g.zone;
     g.setFlag('z3_power', true); g.setFlag('unlocked_archivo', true); zone.setPower(true);
+    // Punto de control: en el pasillo, frente a la caldera (así el reintento no nace pegado a la entidad)
+    g.state.checkpoint = { zoneId: 'z3', x: 12.1, z: 2.0, yaw: -Math.PI / 2 };
     g.audio.play('power', { vol: 1 }); zone.flickerAll(1.6);
     g.objective('Sube al Archivo y recupera la llave del ala prohibida.');
+    g.saveGame(true);
     this.after(0.6, () => g.say('La corriente vuelve. Las luces parpadean... y algo se mueve al fondo del pasillo.', 5));
     this.after(2.8, () => this.startZ3Chase(2));
   }
@@ -143,7 +147,7 @@ export class Story {
       this.after(7.5, () => g.say('Si una habitación no está como la dejaste, no has entrado en otra: la anterior ya no existe. Sal y vuelve a mirar.', 6));
     }
     for (const room of zone.rooms) room.wasInside = false;
-    if (g.flag('z4_wheels') && !g.flag('z4_chase_done')) this.after(2.2, () => this.startZ4Chase(opts.retry ? 9 : 4));
+    if (g.flag('z4_wheels') && !g.flag('z4_chase_done')) this.after(2.2, () => this.startZ4Chase(4));
     this.onUpdate = () => {
       const c = zone.cellOf(g.player.pos.x, g.player.pos.z);
       for (const room of zone.rooms) {
