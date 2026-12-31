@@ -2,6 +2,8 @@
 //  NO MIRES ATRÁS — js/docs.js
 //  Los 18 documentos coleccionables (texto original en español).
 //  Cada uno: { id, title, meta, paras[] }. Algunos contienen pistas.
+//  Pistas de los códigos: farmacia = mes 03, día 12 -> 0312 (d01, d02);
+//  candado de ruedas = 4, 7, 1 -> 471 (d15, d16, d17).
 // =====================================================================
 
 export const DOCS = [
@@ -11,7 +13,7 @@ export const DOCS = [
       'PACIENTE: 43. NOMBRE: Daniel Varela. EDAD: 34 años. PROCEDENCIA: celador de esta residencia desde 1985.',
       'Motivo de ingreso: hallado en el patio a las 00:40, consciente, con quemaduras de segundo grado en ambas manos. No presenta documentación. No recuerda cómo llegó. No recuerda nada de la noche del 12 de marzo.',
       'Observaciones: el paciente repite que él «no encendió nada». Nadie se lo ha preguntado.',
-      'Ingreso: día 12, mes 03. Lo anoto aquí y en el margen, por si algún día hace falta recordarlo. — Hna. M. Solís',
+      'Fecha de ingreso: mes 03, día 12. Lo anoto aquí y en el margen, por si algún día hace falta recordarlo. — Hna. M. Solís',
     ],
   },
   {
@@ -20,7 +22,7 @@ export const DOCS = [
       'Paciente 43. Sedado a las 01:15. Vuelve a dormirse cada vez que se le pregunta por el aula infantil.',
       'No es la primera vez que ingresa. El 43 no es un hombre: es un número. Le he visto firmar el parte de un compañero con esa misma letra.',
       'Orden del Dr. Sanz: no hablarle del ala este, no darle la llave dorada y, si pregunta por el ala prohibida, cambiar de tema.',
-      'He dejado la puerta de la farmacia con el código de siempre: la fecha de ingreso. Día 12, mes 03.',
+      'He dejado la puerta de la farmacia con el código de siempre: la fecha de ingreso, mes primero y día después. Mes 03, día 12. Si lo olvidas, está en el parte de admisión.',
     ],
   },
   {
