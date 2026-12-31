@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NO MIRES ATRÁS — terror psicológico en primera persona</title>
+  <meta name="description" content="NO MIRES ATRÁS: juego de terror psicológico 3D en primera persona. Residencia Vallehondo, 1989. Explora, lee, recuerda… y no mires atrás.">
+  <meta name="theme-color" content="#05080a">
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- three.js 0.160.0 desde CDN público (jsDelivr) -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+<div id="app">
+  <canvas id="view" aria-label="Vista del juego"></canvas>
+
+  <!-- ================= HUD ================= -->
+  <div id="hud" class="hidden">
+    <div id="vignette"></div>
+    <div id="crosshair"></div>
+    <div id="objective"><span class="obj-label">Objetivo</span><span id="objective-text"></span></div>
+    <div id="battery"><span class="bat-ico">▮</span><div class="bar"><i id="battery-fill"></i></div><span id="battery-pct">100%</span></div>
+    <div id="prompt" class="hidden"><kbd>E</kbd><span id="prompt-text"></span></div>
+    <div id="subtitle" class="hidden"></div>
+    <div id="zone-title" class="hidden"></div>
+    <div id="toasts"></div>
+  </div>
+  <div id="click-to-play" class="hidden"><div>Haz clic para continuar</div></div>
+  <div id="fade"></div>
+
+  <!-- ================= MENÚ PRINCIPAL ================= -->
+  <section id="menu" class="overlay screen hidden">
+    <p class="kicker">Residencia Vallehondo · 12 de marzo de 1989</p>
+    <h1 class="title">NO MIRES<br><span>ATRÁS</span></h1>
+    <p class="tagline">Lo que te persigue no está detrás de ti.<br>Está en lo que no quieres recordar.</p>
+    <nav class="menu-buttons">
+      <button id="btn-new" class="btn primary">Nueva partida</button>
+      <button id="btn-continue" class="btn">Continuar</button>
+      <button id="btn-options" class="btn">Opciones</button>
+      <button id="btn-credits" class="btn">Créditos</button>
+    </nav>
+    <p id="menu-progress" class="small">Finales descubiertos: 0/2</p>
+    <p class="small dim">Se recomienda jugar a oscuras y con auriculares. El progreso se guarda en este navegador.</p>
+  </section>
+
+  <!-- ================= OPCIONES ================= -->
+  <section id="options" class="overlay hidden">
+    <div class="panel">
+      <p class="kicker">Configuración</p>
+      <h2>Opciones</h2>
+      <div class="opt"><label for="opt-master">Volumen general</label><input id="opt-master" type="range" min="0" max="100" step="1"><span id="val-master" class="val">80%</span></div>
+      <div class="opt"><label for="opt-music">Música y ambiente</label><input id="opt-music" type="range" min="0" max="100" step="1"><span id="val-music" class="val">65%</span></div>
+      <div class="opt"><label for="opt-sfx">Efectos de sonido</label><input id="opt-sfx" type="range" min="0" max="100" step="1"><span id="val-sfx" class="val">90%</span></div>
+      <div class="opt"><label for="opt-sens">Sensibilidad del ratón</label><input id="opt-sens" type="range" min="25" max="300" step="5"><span id="val-sens" class="val">100%</span></div>
+      <div class="opt"><label for="opt-quality">Calidad gráfica</label><select id="opt-quality"><option value="baja">Baja — sin sombras ni postprocesado</option><option value="media">Media — sombras y grano sutil</option><option value="alta">Alta — mayor resolución y sombras nítidas</option></select></div>
+      <div class="opt"><label for="opt-difficulty">Dificultad</label><select id="opt-difficulty"><option value="facil">Fácil — la entidad es lenta</option><option value="normal">Normal</option><option value="dificil">Difícil — corre de verdad</option></select></div>
+      <div class="opt"><label for="opt-fs">Pantalla completa</label><input id="opt-fs" type="checkbox"></div>
+      <p class="small dim">Los cambios se aplican al instante y se recuerdan para la próxima vez.</p>
+      <button id="btn-options-back" class="btn">Volver</button>
+    </div>
+  </section>
+
+  <!-- ================= CRÉDITOS ================= -->
+  <section id="credits" class="overlay hidden">
+    <div class="panel">
+      <p class="kicker">Un relato original de terror psicológico</p>
+      <h2>Créditos</h2>
+      <p><b>NO MIRES ATRÁS</b> — juego de terror psicológico en primera persona, jugable en el navegador.</p>
+      <p class="small">Diseño, guion, programación, música y sonido procedurales: generados al vuelo con Web Audio API y texturas dibujadas en Canvas. Ninguna imagen, sonido o modelo externo forma parte del juego.</p>
+      <p class="small">Motor 3D: <b>three.js 0.160.0</b> (licencia MIT), cargado desde jsDelivr. Tipografías: Cormorant Garamond y Special Elite (Google Fonts, SIL Open Font License).</p>
+      <p class="small">Personajes: Daniel Varela (paciente 43), Hna. Marta Solís, Dr. Emilio Sanz, Tomás Ríos (vigilante), Iván G. (7 años) y «El de Detrás».</p>
+      <p class="small dim">Contiene destellos, oscuridad y temas sensibles (duelo, culpa, un incendio). Tómatelo con calma.</p>
+      <p class="small dim">Atajos: WASD/flechas moverse · Ratón mirar · Shift correr · F linterna · R cambiar pilas · E interactuar · Clic izquierdo interactuar · I inventario · Esc pausa.</p>
+      <button id="btn-credits-back" class="btn">Volver</button>
+    </div>
+  </section>
+
+  <!-- ================= PAUSA ================= -->
+  <section id="pause" class="overlay hidden">
+    <div class="panel narrow">
+      <p class="kicker">Pausa</p>
+      <h2>NO MIRES ATRÁS</h2>
+      <p id="pause-objective" class="small"></p>
+      <button id="btn-resume" class="btn primary">Reanudar</button>
+      <button id="btn-save" class="btn">Guardar progreso</button>
+      <button id="btn-pause-options" class="btn">Opciones</button>
+      <button id="btn-pause-menu" class="btn">Salir al menú</button>
+      <p class="small dim">El progreso se guarda automáticamente al cambiar de zona y al recoger objetos o leer documentos.</p>
+    </div>
+  </section>
+
+  <!-- ================= LECTOR ================= -->
+  <section id="reader" class="overlay hidden">
+    <article class="paper">
+      <p id="reader-count" class="paper-count"></p>
+      <h2 id="reader-title"></h2>
+      <p id="reader-meta" class="paper-meta"></p>
+      <div id="reader-body"></div>
+      <p class="paper-foot">[E] o [Esc] para dejar el documento</p>
+    </article>
+  </section>
+
+  <!-- ================= INVENTARIO ================= -->
+  <section id="inventory" class="overlay hidden">
+    <div class="panel wide">
+      <p class="kicker">Lo que llevas encima</p>
+      <h2>Inventario</h2>
+      <div class="inv-cols">
+        <div><h3>Objetos</h3><ul id="inv-items"></ul></div>
+        <div><h3>Documentos</h3><ul id="inv-docs"></ul></div>
+      </div>
+      <p id="inv-note" class="small dim"></p>
+      <button id="btn-inv-close" class="btn">Cerrar [I]</button>
+    </div>
+  </section>
+
+  <!-- ================= TECLADO ================= -->
+  <section id="keypad" class="overlay hidden">
+    <div class="panel narrow">
+      <p class="kicker">Teclado de código</p>
+      <h2 id="keypad-title"></h2>
+      <p id="keypad-hint" class="small"></p>
+      <div id="keypad-display" class="display">· · · ·</div>
+      <div id="keypad-keys" class="keys"></div>
+      <button id="btn-keypad-close" class="btn small">Cerrar [Esc]</button>
+    </div>
+  </section>
+
+  <!-- ================= RUEDAS ================= -->
+  <section id="wheels" class="overlay hidden">
+    <div class="panel narrow">
+      <p class="kicker">Candado de ruedas</p>
+      <h2 id="wheels-title"></h2>
+      <p id="wheels-hint" class="small"></p>
+      <div id="wheels-wheels" class="wheels"></div>
+      <button id="btn-wheels-try" class="btn primary">Probar</button>
+      <button id="btn-wheels-close" class="btn small">Cerrar [Esc]</button>
+    </div>
+  </section>
+
+  <!-- ================= ELECCIÓN ================= -->
+  <section id="choice" class="overlay hidden">
+    <div class="panel narrow">
+      <p id="choice-kicker" class="kicker"></p>
+      <h2 id="choice-title"></h2>
+      <p id="choice-text"></p>
+      <div id="choice-buttons"></div>
+    </div>
+  </section>
+
+  <!-- ================= MUERTE ================= -->
+  <section id="death" class="overlay hidden">
+    <div class="panel narrow center">
+      <p class="kicker">Te ha alcanzado</p>
+      <h2>NO DEBISTE MIRAR ATRÁS</h2>
+      <p id="death-text">Su mano se cierra sobre tu hombro.</p>
+      <button id="btn-retry" class="btn primary">Reintentar desde el punto de control</button>
+      <button id="btn-death-menu" class="btn">Salir al menú</button>
+    </div>
+  </section>
+
+  <!-- ================= FINAL ================= -->
+  <section id="ending" class="overlay hidden">
+    <div class="panel narrow center ending-panel">
+      <p id="ending-kicker" class="kicker"></p>
+      <h2 id="ending-title"></h2>
+      <div id="ending-body"></div>
+      <p id="ending-stats" class="small"></p>
+      <p id="ending-unlocked" class="small dim"></p>
+      <button id="btn-ending-menu" class="btn primary">Volver al menú</button>
+    </div>
+  </section>
+
+  <div id="loading"><p>CARGANDO…</p></div>
+  <noscript><div class="noscript">NO MIRES ATRÁS necesita JavaScript y WebGL para funcionar.</div></noscript>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
